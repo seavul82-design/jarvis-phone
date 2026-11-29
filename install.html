@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자비스</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#050b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  html, body { margin: 0; height: 100%; background: #050b14; color: #dff6ff; font: 15px/1.5 "Malgun Gothic", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #bar { display: none; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(86,214,255,.18); background: rgba(5,11,20,.9); }
+  #bar.on { display: flex; }
+  #bar button { background: none; border: 1px solid rgba(86,214,255,.55); color: #56d6ff; border-radius: 4px; padding: 6px 10px; font: inherit; }
+  #bar .title { flex: 1; font-weight: 700; letter-spacing: .2em; color: #56d6ff; }
+  #setup { display: none; flex: 1; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; max-width: 520px; width: 100%; margin: 0 auto; }
+  #setup.on { display: flex; }
+  #setup h1 { margin: 0; font-size: 22px; letter-spacing: .2em; color: #56d6ff; }
+  #setup p { margin: 0; color: #9bb8cc; }
+  #setup input { background: rgba(5,16,30,.9); color: #dff6ff; border: 1px solid rgba(86,214,255,.55); border-radius: 4px; padding: 12px; font: inherit; }
+  #setup button { background: linear-gradient(180deg,#7fe3ff,#1aa7ff); color: #021019; border: 0; border-radius: 4px; padding: 12px; font-weight: 700; font: inherit; }
+  #setup .err { color: #ff5d6c; min-height: 1.2em; }
+  #home { display: none; flex: 1; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 24px; text-align: center; }
+  #home.on { display: flex; }
+  #home h2 { margin: 0; font-size: 22px; letter-spacing: .2em; color: #56d6ff; }
+  #home p { margin: 0; color: #9bb8cc; max-width: 320px; }
+  #go { display: block; width: 100%; max-width: 360px; box-sizing: border-box; text-align: center; text-decoration: none; background: linear-gradient(180deg,#7fe3ff,#1aa7ff); color: #021019; border-radius: 6px; padding: 18px; font-size: 18px; font-weight: 700; box-shadow: 0 0 22px rgba(86,214,255,.35); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="title">JARVIS</span>
+  <button id="change">주소 바꾸기</button>
+</div>
+<section id="setup">
+  <h1>JARVIS</h1>
+  <p>자비스 채팅 주소(끝에 ?k=비밀키 포함)를 한 번만 넣어 주세요. 이 기기에만 저장되고, 이 페이지 파일에는 들어가지 않습니다.</p>
+  <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec?k=..." autocomplete="off">
+  <button id="save">저장하고 열기</button>
+  <div class="err" id="err"></div>
+</section>
+<section id="home">
+  <h2>JARVIS</h2>
+  <p>아래 버튼을 누르면 자비스 채팅이 새 탭(전체 화면)으로 열립니다.</p>
+  <a id="go" href="#" target="_blank" rel="noopener">자비스 열기</a>
+</section>
+<script>
+(() => {
+  const KEY = 'jarvis-phone-url';
+  const $ = id => document.getElementById(id);
+  const isUrl = s => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?.*)?$/.test(s);
+  let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch {}
+  function showHome(url) {
+    $('setup').classList.remove('on'); $('home').classList.add('on'); $('bar').classList.add('on');
+    $('go').href = url;
+  }
+  function showSetup(msg) {
+    $('home').classList.remove('on'); $('bar').classList.remove('on'); $('setup').classList.add('on');
+    $('err').textContent = msg || ''; $('url').value = saved;
+  }
+  $('save').onclick = () => {
+    const v = $('url').value.trim();
+    if (!isUrl(v)) { $('err').textContent = '주소 형식이 맞지 않습니다. script.google.com 으로 시작하는 주소를 넣어 주세요.'; return; }
+    try { localStorage.setItem(KEY, v); } catch {}
+    saved = v; showHome(v);
+  };
+  $('change').onclick = () => showSetup('');
+  if (isUrl(saved)) showHome(saved); else showSetup('');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
