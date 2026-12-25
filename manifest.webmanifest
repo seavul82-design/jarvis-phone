@@ -1,7 +1,7 @@
 {
-  "name": "자비스",
+  "name": "자비스 v2.0",
   "short_name": "자비스",
-  "description": "자비스 채팅 (핸드폰)",
+  "description": "자비스 채팅 · AICre8Lab 연동 (v2.0)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
