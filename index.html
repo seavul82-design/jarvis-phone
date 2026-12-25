@@ -421,8 +421,10 @@ function speakable(text) {
     .replace(/\s+/g, ' ').trim().slice(0, 1500);
 }
 function speak(text) {
-  if (!synth || !speakOn) return;
+  if (!speakOn) return;
   const s = speakable(text); if (!s) return;
+  if (window.JarvisAndroid && window.JarvisAndroid.speak) { window.JarvisAndroid.speak(s); return; }
+  if (!synth) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(s);
   u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 0.85; u.volume = 1;
@@ -433,7 +435,10 @@ function speak(text) {
   if (best) u.voice = best;
   synth.speak(u);
 }
-function stopSpeaking() { if (synth) synth.cancel(); }
+function stopSpeaking() {
+  if (window.JarvisAndroid && window.JarvisAndroid.stopSpeak) window.JarvisAndroid.stopSpeak();
+  if (synth) synth.cancel();
+}
 function setSpeakOn(on) {
   speakOn = on;
   try { localStorage.setItem(SPEAK_KEY, on ? 'on' : 'off'); } catch {}
@@ -442,8 +447,31 @@ function setSpeakOn(on) {
 }
 function setListening(on) { listening = on; $('mic').classList.toggle('listening', on); }
 function setupVoice() {
-  if (synth) { $('speak').hidden = false; setSpeakOn(speakOn); }
+  const hasNativeApp = !!(window.JarvisAndroid && window.JarvisAndroid.isApp && window.JarvisAndroid.isApp());
+  if (synth || hasNativeApp) { $('speak').hidden = false; setSpeakOn(speakOn); }
   $('speak').onclick = () => setSpeakOn(!speakOn);
+  if (hasNativeApp) {
+    $('mic').hidden = false;
+    window.__onAndroidVoice = text => {
+      const v = String(text || '').trim();
+      if (!v) return;
+      input.value = v;
+      input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+      if (!sending) $('form').requestSubmit();
+    };
+    $('mic').onclick = () => {
+      if (sending) return;
+      stopSpeaking();
+      window.JarvisAndroid.startVoice();
+    };
+    const verEl = document.querySelector('.ver');
+    if (verEl) {
+      verEl.title = '눌러서 비밀키 변경';
+      verEl.style.cursor = 'pointer';
+      verEl.onclick = () => window.JarvisAndroid.openKeyDialog();
+    }
+    return;
+  }
   if (!SR) return;
   $('mic').hidden = false;
   rec = new SR();
@@ -481,6 +509,7 @@ setupVoice();
 // ---- PWA 앱 설치 버튼 및 서비스워커 등록 ----
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => {
+  if (window.JarvisAndroid) return;
   e.preventDefault();
   deferredInstall = e;
   $('installBtn').hidden = false;
