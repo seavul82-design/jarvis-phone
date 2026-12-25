@@ -98,9 +98,10 @@ header,.pill,#log,form,.err { z-index:1; }
 <div class="floor" aria-hidden="true"></div>
 <canvas id="core3d" aria-hidden="true"></canvas>
 <header>
-  <div class="core" aria-hidden="true"><i></i><i></i><b></b></div><h1>JARVIS<span class="ver">v2.0</span></h1>
+  <div class="core" aria-hidden="true"><i></i><i></i><b></b></div><h1>JARVIS<span class="ver">v2.1</span></h1>
   <select id="convs" aria-label="대화 선택"></select>
   <button type="button" id="refreshBtn" class="hdr-btn" aria-label="세션 목록 새로고침" title="세션 목록 새로고침">↻</button>
+  <button type="button" id="settingsBtn" class="hdr-btn" aria-label="알림·통화·캘린더 설정" title="알림·통화·캘린더 설정" hidden>⚙</button>
   <button type="button" id="installBtn" class="hdr-btn install" aria-label="핸드폰에 앱 설치" title="핸드폰에 앱 설치" hidden>설치</button>
 </header>
 <div class="pill" id="pill"><span class="dot"></span><span id="pillText">연결 확인 중…</span></div>
@@ -255,8 +256,8 @@ function placeCore() {
   document.body.classList.toggle('chatting', !empty);
   if (empty) empty.prepend(coreEl); else if (coreEl.parentElement !== document.body) document.body.prepend(coreEl);
 }
-const APP_VERSION = 'v2.0';
-const APP_BUILD = '12/25';
+const APP_VERSION = 'v2.1';
+const APP_BUILD = '12/26';
 const API = 'https://script.google.com/macros/s/AKfycbwL0IZPT2Ai1oAXU5sAGLWafWPAYHiWvi8qmuJC-rrRkFHYffB6lWevcwHkbVgFft1O/exec';
 let KEY = '';
 try { const q = new URLSearchParams(location.search).get('k'); if (q) localStorage.setItem('jarvis-key', q); KEY = q || localStorage.getItem('jarvis-key') || ''; } catch (e) {}
@@ -469,6 +470,10 @@ function setupVoice() {
       verEl.title = '눌러서 비밀키 변경';
       verEl.style.cursor = 'pointer';
       verEl.onclick = () => window.JarvisAndroid.openKeyDialog();
+    }
+    if (window.JarvisAndroid.openSettings && $('settingsBtn')) {
+      $('settingsBtn').hidden = false;
+      $('settingsBtn').onclick = () => window.JarvisAndroid.openSettings();
     }
     return;
   }
